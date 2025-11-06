@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Nilai Mahasiswa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #bac4ee 0%, #5a5560 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: drift 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes drift {
+            from { transform: rotate(0deg) translate(0, 0); }
+            to { transform: rotate(360deg) translate(0, 0); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #eca4b1 0%, #a8101a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header-icon {
+            font-size: 1.2em;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #4b4a4c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .form-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 40px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #4a494a 100%);
+            color: white;
+            flex: 1;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+            flex: 1;
+            box-shadow: 0 5px 20px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.5);
+        }
+
+        .alert {
+            padding: 18px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: none;
+            animation: slideDown 0.4s ease;
+            font-weight: 500;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .table-section h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-box {
+            margin-bottom: 25px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #9aa5d7 0%, #5a595b 100%);
+            color: white;
+        }
+
+        th {
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transform: scale(1.01);
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .grade-A { 
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            box-shadow: 0 3px 10px rgba(21, 87, 36, 0.2);
+        }
+        .grade-B { 
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            box-shadow: 0 3px 10px rgba(12, 84, 96, 0.2);
+        }
+        .grade-C { 
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            box-shadow: 0 3px 10px rgba(133, 100, 4, 0.2);
+        }
+        .grade-D { 
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            box-shadow: 0 3px 10px rgba(114, 28, 36, 0.2);
+        }
+        .grade-E { 
+            background: linear-gradient(135deg, #f5c6cb 0%, #f1b0b7 100%);
+            color: #721c24;
+            box-shadow: 0 3px 10px rgba(114, 28, 36, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            color: #000;
+            box-shadow: 0 3px 10px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.5);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.5);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #667eea;
+            font-size: 1.3em;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 25px;
+            opacity: 0.4;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 12px 8px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="header-icon">📚</span>
+                Aplikasi Nilai Mahasiswa
+                <span class="header-icon">🎓</span>
+            </h1>
+            <p>Sistem Manajemen Nilai UTS Modern</p>
+        </div>
+
+        <div class="content">
+            <div class="stats-container" id="statsContainer">
+                <div class="stat-card">
+                    <h3>Total Mahasiswa</h3>
+                    <div class="stat-value" id="totalMahasiswa">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Rata-rata Nilai</h3>
+                    <div class="stat-value" id="avgNilai">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Nilai Tertinggi</h3>
+                    <div class="stat-value" id="maxNilai">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Nilai Terendah</h3>
+                    <div class="stat-value" id="minNilai">0</div>
+                </div>
+            </div>
+
+            <div id="alertBox" class="alert"></div>
+
+            <div class="form-section">
+                <h2>📝 Input Data Nilai</h2>
+                <form id="mahasiswaForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nim">NIM</label>
+                            <input type="text" id="nim" required placeholder="Masukkan NIM">
+                        </div>
+                        <div class="form-group">
+                            <label for="nama">Nama Mahasiswa</label>
+                            <input type="text" id="nama" required placeholder="Masukkan nama lengkap">
+                        </div>
+                        <div class="form-group">
+                            <label for="mataKuliah">Mata Kuliah</label>
+                            <input type="text" id="mataKuliah" required placeholder="Masukkan mata kuliah">
+                        </div>
+                        <div class="form-group">
+                            <label for="nilai">Nilai (0-100)</label>
+                            <input type="number" id="nilai" required min="0" max="100" placeholder="Masukkan nilai">
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <span>➕ Tambah Data</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <span>🔄 Reset Form</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-section">
+                <h2>📊 Daftar Nilai Mahasiswa</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Cari berdasarkan NIM, Nama, atau Mata Kuliah...">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NIM</th>
+                                <th>Nama</th>
+                                <th>Mata Kuliah</th>
+                                <th>Nilai</th>
+                                <th>Grade</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="7" class="loading">Memuat data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCsNN7EGk6YE1o07qXzTu5eareJJHWsEmU",
+            authDomain: "sistem-nilai-mahasiswa.firebaseapp.com",
+            projectId: "sistem-nilai-mahasiswa",
+            storageBucket: "sistem-nilai-mahasiswa.firebasestorage.app",
+            messagingSenderId: "762211816671",
+            appId: "1:762211816671:web:d40123c9eb7e9135fcc56a",
+            measurementId: "G-XCEZDY4BTD"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let mahasiswaData = [];
+        let editingId = null;
+
+        function getGrade(nilai) {
+            if (nilai >= 85) return 'A';
+            if (nilai >= 70) return 'B';
+            if (nilai >= 60) return 'C';
+            if (nilai >= 50) return 'D';
+            return 'E';
+        }
+
+        function updateStats() {
+            const total = mahasiswaData.length;
+            const avg = total > 0 ? Math.round(mahasiswaData.reduce((sum, item) => sum + item.nilai, 0) / total) : 0;
+            const max = total > 0 ? Math.max(...mahasiswaData.map(item => item.nilai)) : 0;
+            const min = total > 0 ? Math.min(...mahasiswaData.map(item => item.nilai)) : 0;
+
+            document.getElementById('totalMahasiswa').textContent = total;
+            document.getElementById('avgNilai').textContent = avg;
+            document.getElementById('maxNilai').textContent = max;
+            document.getElementById('minNilai').textContent = min;
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3500);
+        }
+
+        async function loadData() {
+            try {
+                const q = query(collection(db, 'mahasiswa'), orderBy('timestamp', 'desc'));
+                const querySnapshot = await getDocs(q);
+                
+                mahasiswaData = [];
+                querySnapshot.forEach((doc) => {
+                    mahasiswaData.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                displayData(mahasiswaData);
+                updateStats();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showAlert('Gagal memuat data: ' + error.message, 'error');
+                document.getElementById('tableBody').innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #dc3545; padding: 50px;">
+                            ⚠️ Gagal memuat data. Silakan refresh halaman.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function displayData(data) {
+            const tableBody = document.getElementById('tableBody');
+            
+            if (data.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <h3>Belum ada data</h3>
+                                <p>Silakan tambahkan data mahasiswa terlebih dahulu</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = data.map((item, index) => {
+                const grade = getGrade(item.nilai);
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${item.nim}</strong></td>
+                        <td>${item.nama}</td>
+                        <td>${item.mataKuliah}</td>
+                        <td><strong>${item.nilai}</strong></td>
+                        <td><span class="grade-badge grade-${grade}">${grade}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-small btn-edit" onclick="editData('${item.id}')">✏️ Edit</button>
+                                <button class="btn-small btn-delete" onclick="deleteData('${item.id}')">🗑️ Hapus</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.editData = function(id) {
+            const data = mahasiswaData.find(item => item.id === id);
+            if (data) {
+                document.getElementById('nim').value = data.nim;
+                document.getElementById('nama').value = data.nama;
+                document.getElementById('mataKuliah').value = data.mataKuliah;
+                document.getElementById('nilai').value = data.nilai;
+                editingId = id;
+                
+                document.querySelector('.btn-primary span').innerHTML = '💾 Update Data';
+                showAlert('Mode Edit: Silakan ubah data dan klik Update', 'success');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        window.deleteData = async function(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                try {
+                    await deleteDoc(doc(db, 'mahasiswa', id));
+                    showAlert('✅ Data berhasil dihapus!', 'success');
+                    loadData();
+                } catch (error) {
+                    console.error('Error deleting:', error);
+                    showAlert('❌ Gagal menghapus data: ' + error.message, 'error');
+                }
+            }
+        };
+
+        window.resetForm = function() {
+            document.getElementById('mahasiswaForm').reset();
+            editingId = null;
+            document.querySelector('.btn-primary span').innerHTML = '➕ Tambah Data';
+            showAlert('🔄 Form telah direset', 'success');
+        };
+
+        document.getElementById('mahasiswaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                nim: document.getElementById('nim').value,
+                nama: document.getElementById('nama').value,
+                mataKuliah: document.getElementById('mataKuliah').value,
+                nilai: parseInt(document.getElementById('nilai').value),
+                timestamp: serverTimestamp()
+            };
+
+            try {
+                if (editingId) {
+                    await updateDoc(doc(db, 'mahasiswa', editingId), data);
+                    showAlert('✅ Data berhasil diupdate!', 'success');
+                    editingId = null;
+                    document.querySelector('.btn-primary span').innerHTML = '➕ Tambah Data';
+                } else {
+                    await addDoc(collection(db, 'mahasiswa'), data);
+                    showAlert('✅ Data berhasil ditambahkan!', 'success');
+                }
+                
+                document.getElementById('mahasiswaForm').reset();
+                loadData();
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('❌ Gagal menyimpan data: ' + error.message, 'error');
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = mahasiswaData.filter(item => 
+                item.nim.toLowerCase().includes(searchTerm) ||
+                item.nama.toLowerCase().includes(searchTerm) ||
+                item.mataKuliah.toLowerCase().includes(searchTerm)
+            );
+            displayData(filtered);
+        });
+
+        loadData();
+    </script>
+</body>
+</html>
